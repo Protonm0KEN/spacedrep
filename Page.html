@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpacedRep</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f7;--white:#fff;--border:#e2e5ed;--text:#1a1d23;--muted:#6b7280;
+  --blue:#1a73e8;--blue-light:#e8f0fe;--green:#0b8043;--red:#c5221f;
+  --amber:#e37400;--radius:10px;
+}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOP BAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:60px;
+  display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.topbar h1{font-size:17px;font-weight:900;color:var(--blue);letter-spacing:-.3px}
+.topbar h1 span{color:var(--muted);font-weight:300;font-size:15px}
+.overall-prog{margin-left:auto;display:flex;align-items:center;gap:10px}
+.prog-track{background:var(--border);border-radius:100px;height:8px;width:140px;overflow:hidden}
+.prog-fill{background:linear-gradient(90deg,#33b679,#1a73e8);border-radius:100px;height:100%;transition:width .5s}
+.prog-label{font-size:13px;color:var(--muted)}
+.prog-pct{font-size:15px;font-weight:700;color:var(--blue);min-width:38px;text-align:right}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px 24px;max-width:1200px;margin:0 auto}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.card-head h2{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.card-body{padding:16px 18px}
+
+/* TABS */
+.filter-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.ftab{background:none;border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;
+  font-size:12px;font-weight:700;padding:5px 12px;transition:all .15s;font-family:inherit}
+.ftab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.view-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:18px}
+.view-tab{background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;
+  font-family:'Lato',sans-serif;font-size:13px;font-weight:700;padding:10px 18px;color:var(--muted);
+  margin-bottom:-2px;transition:color .15s,border-color .15s}
+.view-tab:hover{color:var(--text)}
+.view-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.view-panel{display:none}
+.view-panel.active{display:block}
+
+/* BUTTONS */
+.btn{border:none;border-radius:8px;cursor:pointer;font-family:'Lato',sans-serif;font-size:13px;
+  font-weight:700;padding:8px 16px;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1565c0}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-danger{background:#fce8e6;color:var(--red);border:1px solid #f0b5b3}
+.btn-danger:hover{background:#f0b5b3}
+.btn-sm{font-size:11px;padding:4px 10px}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Lato',sans-serif;
+  color:var(--text);background:var(--white);outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--blue)}
+.form-group textarea{resize:vertical;min-height:90px}
+
+/* LEFT SIDEBAR */
+.sidebar-section{margin-bottom:20px}
+.sidebar-section h3{font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--muted);padding:0 0 10px}
+.start-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.start-btn{border:1px solid var(--border);border-radius:7px;background:var(--white);
+  color:var(--text);cursor:pointer;font-size:12px;font-weight:700;padding:5px 12px;
+  font-family:'Lato',sans-serif;transition:all .15s}
+.start-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.start-hint{font-size:11px;color:var(--muted);margin-bottom:12px}
+.manage-btns{display:flex;flex-direction:column;gap:8px}
+.danger-zone{margin-top:16px;padding-top:16px;border-top:1px dashed #f0b5b3}
+.danger-label{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:8px}
+
+/* TODAY SESSIONS */
+.today-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:10px}
+.today-head h2{font-size:15px;font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.session-item{border-bottom:1px solid #f0f2f7;padding:11px 18px;transition:background .1s}
+.session-item:last-child{border-bottom:none}
+.session-item:hover{background:#fafbff}
+.session-item.rated{opacity:.5}
+.s-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.s-num{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
+.s-name{font-size:13px;font-weight:700;flex:1}
+.s-book{font-size:11px;color:var(--muted);font-weight:700}
+.s-rev{font-size:11px;color:#9aa0a6;margin-bottom:8px}
+.session-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;letter-spacing:.5px}
+.session-tag.retry{background:#fff3e0;color:var(--amber)}
+.session-tag.bonus{background:var(--blue-light);color:var(--blue)}
+.rating-btns{display:flex;gap:6px;flex-wrap:wrap}
+.rating-btn{border-radius:6px;cursor:pointer;font-family:'Lato',sans-serif;font-size:11px;font-weight:700;
+  padding:4px 14px;border:1.5px solid;transition:all .15s;letter-spacing:.3px;text-transform:uppercase}
+.rating-btn:disabled{opacity:.35;cursor:default}
+.rating-btn.easy{background:#e6f4ea;color:#0b8043;border-color:#a8d5b5}
+.rating-btn.easy:hover:not(:disabled){background:#0b8043;color:#fff;border-color:#0b8043}
+.rating-btn.hard{background:#fff8ee;color:#b06000;border-color:#f5c97a}
+.rating-btn.hard:hover:not(:disabled){background:#e37400;color:#fff;border-color:#e37400}
+.rating-btn.miss{background:#fce8e6;color:var(--red);border-color:#f0b5b3}
+.rating-btn.miss:hover:not(:disabled){background:var(--red);color:#fff;border-color:var(--red)}
+.rating-btn.skip{background:#f1f3f4;color:#9aa0a6;border-color:#dadce0}
+.rating-btn.skip:hover:not(:disabled){background:#5f6368;color:#fff;border-color:#5f6368}
+.rated-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px}
+.rated-badge.easy{background:#e6f4ea;color:#0b8043}
+.rated-badge.hard{background:#fff3e0;color:var(--amber)}
+.rated-badge.miss{background:#fce8e6;color:var(--red)}
+.rated-badge.skip{background:#f1f3f4;color:var(--muted)}
+.no-sessions{padding:24px 18px;color:var(--muted);font-size:13px;text-align:center}
+
+/* PROGRESS */
+.book-section{margin-bottom:20px}
+.book-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);margin-bottom:8px}
+.chapter-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.chapter-row:last-child{border-bottom:none}
+.ch-name-text{font-size:13px;font-weight:700}
+.ch-meta-text{font-size:11px;color:var(--muted)}
+.ch-dots{display:flex;gap:3px}
+.ch-dot{width:9px;height:9px;border-radius:50%}
+.ch-next{font-size:11px;color:var(--muted)}
+.ch-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.chapter-row:hover .ch-actions{opacity:1}
+
+/* INSIGHTS */
+.ri-filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.ri-tab{border-radius:20px;cursor:pointer;font-family:'Lato',sans-serif;font-size:12px;
+  font-weight:700;padding:5px 16px;transition:all .15s;border:1px solid transparent}
+.ri-tab.all{background:var(--bg);color:var(--text);border-color:var(--border)}
+.ri-tab.easy{background:#e6f4ea;color:#0b8043;border-color:#a8d5b5}
+.ri-tab.hard{background:#fff3e0;color:var(--amber);border-color:#f8c993}
+.ri-tab.miss{background:#fce8e6;color:var(--red);border-color:#f0b5b3}
+.ri-tab.active{box-shadow:0 0 0 2px currentColor}
+.ri-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ri-row:last-child{border-bottom:none}
+.ri-name{font-size:13px;font-weight:700;flex:1}
+.ri-book{font-size:11px;color:var(--muted)}
+.ri-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px}
+.ri-badge.easy{background:#e6f4ea;color:#0b8043}
+.ri-badge.hard{background:#fff3e0;color:var(--amber)}
+.ri-badge.miss{background:#fce8e6;color:var(--red)}
+.ri-empty{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+
+/* SCHEDULE MODE */
+.sched-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.sched-tab{flex:1;background:none;border:none;border-right:1px solid var(--border);cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:700;padding:6px 4px;color:var(--muted);transition:all .15s;text-align:center}
+.sched-tab:last-child{border-right:none}
+.sched-tab.active{background:var(--blue);color:#fff}
+.sched-panel{display:none}
+.sched-panel.active{display:block}
+.sched-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sched-input{width:70px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;
+  font-size:13px;font-family:inherit;color:var(--text);outline:none;text-align:center}
+.sched-input:focus{border-color:var(--blue)}
+.sched-label{font-size:12px;color:var(--muted)}
+
+/* BOOK GROUPS IN TODAY'S SESSIONS */
+.book-group{margin-bottom:8px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.book-group-header{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;
+  background:#fafbfc;user-select:none;transition:background .15s}
+.book-group-header:hover{background:#f0f4ff}
+.bg-tag{font-size:11px;font-weight:900;color:#fff;padding:3px 9px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase}
+.bg-title{font-size:13px;font-weight:600;flex:1;color:var(--text)}
+.bg-count{font-size:11px;color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:10px}
+.bg-arrow{font-size:10px;color:#bbb;transition:transform .2s}
+.book-group.collapsed .bg-arrow{transform:rotate(-90deg)}
+.book-group-body{border-top:1px solid var(--border)}
+.book-group.collapsed .book-group-body{display:none}
+
+/* TASKS */
+.tasks-toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.task-group{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px}
+.tg-head{padding:11px 16px;background:#f8f9fa;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.tg-head h3{font-size:13px;font-weight:700;flex:1}
+.tg-meta{font-size:11px;color:var(--muted);font-weight:400}
+.tg-prog{width:50px;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.tg-prog-fill{height:100%;border-radius:4px;transition:width .3s}
+.tg-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.task-group:hover .tg-actions{opacity:1}
+.tg-body{padding:4px 8px 8px}
+.task-row{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:7px;transition:background .1s}
+.task-row:hover{background:#f8f9fa}
+.task-row:hover .t-del{opacity:1}
+.t-check{width:16px;height:16px;margin-top:2px;cursor:pointer;accent-color:var(--blue);flex-shrink:0}
+.t-text{font-size:13px;flex:1;line-height:1.4;word-break:break-word}
+.t-text.done{text-decoration:line-through;color:var(--muted)}
+.t-del{opacity:0;background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;
+  line-height:1;padding:0 2px;transition:opacity .15s,color .15s;flex-shrink:0}
+.t-del:hover{color:var(--red)}
+.tg-add{padding:4px 8px 4px}
+.inline-add{display:none;gap:6px;margin-top:4px}
+.inline-add.open{display:flex}
+.inline-input{flex:1;border:1px dashed var(--border);border-radius:6px;padding:5px 8px;
+  font-size:12px;font-family:inherit;background:transparent;outline:none;color:var(--text)}
+.inline-input:focus{border-color:var(--blue);background:#fff}
+.ia-ok{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:5px 10px;
+  font-size:12px;cursor:pointer;font-family:inherit}
+.ia-cancel{background:var(--border);color:var(--text);border:none;border-radius:6px;
+  padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.standalone-section{margin-top:4px}
+.standalone-head{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);padding:8px 4px}
+.tasks-empty{text-align:center;padding:40px 16px;color:var(--muted);font-size:13px}
+.collapse-icon{font-size:10px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.task-group.collapsed .collapse-icon{transform:rotate(-90deg)}
+
+/* DUE DATES */
+.task-due{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px}
+.task-due.future{background:#e8f0fe;color:#1a73e8}
+.task-due.today{background:#e6f4ea;color:#0b8043}
+.task-due.overdue{background:#fce8e6;color:#c5221f}
+
+/* LEARNING TASKS */
+.learn-section{margin-bottom:16px}
+.learn-head{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 4px 6px}
+.learn-row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:7px;border-bottom:1px solid var(--border)}
+.learn-row:last-child{border-bottom:none}
+.learn-row:hover{background:#f8f9fa}
+.learn-row:hover .t-del{opacity:1}
+.learn-check{width:16px;height:16px;margin-top:2px;cursor:pointer;accent-color:#9c27b0;flex-shrink:0}
+.learn-text{font-size:13px;flex:1;line-height:1.4;word-break:break-word}
+.learn-text.done{text-decoration:line-through;color:var(--muted)}
+.learn-add-form{display:flex;flex-direction:column;gap:8px;padding:10px;background:#f8f9fa;border-radius:8px;margin-top:8px}
+.learn-add-row{display:flex;gap:6px;align-items:center}
+.learn-add-input{flex:1;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit;outline:none}
+.learn-add-input:focus{border-color:#9c27b0}
+.learn-date-input{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit;outline:none;width:140px}
+
+/* YOUTUBE IMPORT */
+.yt-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.yt-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+.yt-groups-preview{margin-top:10px;font-size:12px;color:var(--muted);font-style:italic}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;
+  display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:14px;padding:24px;width:380px;max-width:95vw;
+  box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:18px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#323232;color:#fff;border-radius:8px;padding:10px 20px;font-size:13px;
+  font-weight:700;z-index:200;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#0b8043}
+.toast.err{background:var(--red)}
+
+/* HOW IT WORKS */
+.how-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.how-row{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;color:var(--muted)}
+.how-badge{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  padding:2px 8px;border-radius:4px;flex-shrink:0;width:52px;text-align:center}
+.how-badge.easy{background:#e6f4ea;color:#0b8043}
+.how-badge.hard{background:#fff8ee;color:#b06000}
+.how-badge.miss{background:#fce8e6;color:#c5221f}
+.how-badge.skip{background:#f1f3f4;color:#5f6368}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>SpacedRep <span>for Google Calendar</span></h1>
+  <div class="overall-prog">
+    <span class="prog-label">Overall</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="prog-pct" id="prog-pct">0%</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <div>
+    <div class="card">
+      <div class="card-head"><h2>Add Chapters</h2></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>Book tag (short name)</label>
+          <input type="text" id="book-tag" placeholder="DM, CA, Deutsch A2..." />
+          <div style="font-size:10px;color:var(--muted);margin-top:3px">Shows as [DM] in calendar</div>
+        </div>
+        <div class="form-group">
+          <label>Chapter names — one per line</label>
+          <textarea id="chapters-text" placeholder="One chapter per line..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>First review starts</label>
+          <div class="start-btns">
+            <button class="start-btn active" onclick="setDelay(0,this)">Today</button>
+            <button class="start-btn" onclick="setDelay(1,this)">Tomorrow</button>
+            <button class="start-btn" onclick="setDelay(3,this)">In 3 days</button>
+            <button class="start-btn" onclick="setDelay(7,this)">In 7 days</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Review schedule</label>
+          <div class="sched-tabs" style="flex-wrap:wrap">
+            <button class="sched-tab active" onclick="setSchedMode('standard',this)">Standard</button>
+            <button class="sched-tab" onclick="setSchedMode('interval',this)">Interval</button>
+            <button class="sched-tab" onclick="setSchedMode('range',this)">Range</button>
+            <button class="sched-tab" onclick="setSchedMode('longterm',this)">Long-term</button>
+            <button class="sched-tab" onclick="setSchedMode('annual',this)">Annual</button>
+            <button class="sched-tab" onclick="setSchedMode('lifetime',this)">Lifetime</button>
+            <button class="sched-tab" onclick="setSchedMode('playlist3',this)">Playlist</button>
+          </div>
+          <!-- Playlist -->
+          <div class="sched-panel" id="sched-playlist3">
+            <div class="sched-label" style="margin-bottom:8px">3 reviews over 1 year — ideal for large playlists</div>
+            <div class="sched-row">
+              <span class="sched-label">Reviews:</span>
+              <select id="playlist-reviews" style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;color:var(--text)">
+                <option value="playlist2">2 reviews (now + 6 months)</option>
+                <option value="playlist3" selected>3 reviews (now + 3m + 9m)</option>
+                <option value="playlist4">4 reviews (now + 2m + 6m + 1yr)</option>
+              </select>
+            </div>
+          </div>
+          <!-- Standard -->
+          <div class="sched-panel active" id="sched-standard">
+            <div class="sched-label">6 reviews: day 0 → 1 → 3 → 7 → 14 → 30</div>
+          </div>
+          <!-- Long-term -->
+          <div class="sched-panel" id="sched-longterm">
+            <div class="sched-label">6 reviews: day 0 → 1 → 7 → 21 → 60 → 180 (6 months)</div>
+          </div>
+          <!-- Annual -->
+          <div class="sched-panel" id="sched-annual">
+            <div class="sched-label">6 reviews: day 0 → 3 → 14 → 60 → 180 → 365 (1 year)</div>
+          </div>
+          <!-- Lifetime -->
+          <div class="sched-panel" id="sched-lifetime">
+            <div class="sched-label">6 reviews: day 0 → 7 → 30 → 180 → 365 → 730 (2 years)</div>
+          </div>
+          <!-- Interval -->
+          <div class="sched-panel" id="sched-interval">
+            <div class="sched-row">
+              <span class="sched-label">Review every</span>
+              <input class="sched-input" type="number" id="sched-days" value="3" min="1" max="90">
+              <span class="sched-label">days &nbsp;→ 6 reviews total</span>
+            </div>
+          </div>
+          <!-- Range -->
+          <div class="sched-panel" id="sched-range">
+            <div class="sched-row" style="margin-bottom:8px">
+              <span class="sched-label">Reviews:</span>
+              <input class="sched-input" type="number" id="sched-reviews" value="6" min="2" max="8">
+              <span class="sched-label">times</span>
+            </div>
+            <div class="sched-row">
+              <span class="sched-label">Spread until:</span>
+              <input class="sched-input" type="date" id="sched-enddate" style="width:140px">
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="doAddChapters()">Schedule Reviews in Calendar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Manage</h2></div>
+      <div class="card-body">
+        <div class="manage-btns">
+          <button class="btn btn-ghost" onclick="openModal('rename-modal')">Edit / Rename a Chapter</button>
+          <button class="btn btn-ghost" onclick="doProcessNow()">Process Tags Now</button>
+          <button class="btn btn-ghost" onclick="doArchive()">Archive Completed Chapters</button>
+        </div>
+        <div class="danger-zone">
+          <div class="danger-label">Danger Zone</div>
+          <button class="btn btn-danger" style="width:100%" onclick="doReset()">Reset Everything</button>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Wipes all events and data. Cannot be undone.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-card">
+      <div class="how-row"><span class="how-badge easy">Easy</span><span>done · future +2 days</span></div>
+      <div class="how-row"><span class="how-badge hard">Hard</span><span>done · unchanged</span></div>
+      <div class="how-row"><span class="how-badge miss">Missed</span><span>retry in 2 days</span></div>
+      <div class="how-row"><span class="how-badge skip">Skip</span><span>retry tomorrow</span></div>
+    </div>
+  </div>
+
+  <!-- RIGHT MAIN -->
+  <div>
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="switchView('overview')">Overview</button>
+      <button class="view-tab" onclick="switchView('insights')">Insights</button>
+      <button class="view-tab" onclick="switchView('tasks')">Tasks</button>
+      <button class="view-tab" onclick="switchView('playlists')">Playlists</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="view-panel active" id="panel-overview">
+      <div class="card" style="margin-bottom:16px">
+        <div class="today-head">
+          <h2>Today's Sessions <span id="today-count" style="font-size:14px;font-weight:400;color:var(--muted)"></span></h2>
+          <div class="sub" id="today-date"></div>
+        </div>
+        <div id="today-sessions"><div class="no-sessions">Loading…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Progress by Book</h2>
+          <div style="margin-left:auto"><div class="filter-tabs" id="book-filter-tabs"></div></div>
+        </div>
+        <div class="card-body" id="progress-body"></div>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="view-panel" id="panel-insights">
+      <div class="card">
+        <div class="card-head"><h2>Insights — Latest Rating per Chapter</h2></div>
+        <div class="card-body">
+          <div class="ri-filter">
+            <button class="ri-tab all active" onclick="setInsightFilter('all')">All</button>
+            <button class="ri-tab easy" onclick="setInsightFilter('easy')">Easy</button>
+            <button class="ri-tab hard" onclick="setInsightFilter('hard')">Hard</button>
+            <button class="ri-tab miss" onclick="setInsightFilter('miss')">Missed</button>
+          </div>
+          <div id="insights-body"><div class="ri-empty">Rate some sessions first.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="view-panel" id="panel-tasks">
+      <div class="tasks-toolbar">
+        <button class="btn btn-primary" onclick="openAddGroup()">+ New Group</button>
+        <button class="btn btn-ghost" onclick="openAddStandaloneTask()">+ Standalone Task</button>
+        <div style="margin-left:auto;display:flex;gap:4px">
+          <button class="ftab active" id="tf-all" onclick="setTaskFilter('all')">All</button>
+          <button class="ftab" id="tf-active" onclick="setTaskFilter('active')">Active</button>
+          <button class="ftab" id="tf-done" onclick="setTaskFilter('done')">Done</button>
+        </div>
+      </div>
+      <div id="tasks-body"><div class="tasks-empty">Loading…</div></div>
+
+      <!-- LEARNING TASKS -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-head" style="justify-content:space-between">
+          <h2>Learning Tasks</h2>
+          <button class="btn btn-ghost btn-sm" onclick="toggleLearnAdd()">+ Add</button>
+        </div>
+        <div class="card-body" style="padding:8px 12px">
+          <div id="learn-add-form" style="display:none" class="learn-add-form">
+            <textarea id="learn-text" class="learn-add-input" rows="3" placeholder="One task per line&#10;Watch video 1&#10;Read pages 84-112..."></textarea>
+            <div class="learn-add-row">
+              <span style="font-size:12px;color:var(--muted)">Spread over</span>
+              <input type="number" id="learn-days" value="7" min="1" max="60" style="width:55px" class="learn-date-input">
+              <span style="font-size:12px;color:var(--muted)">days from</span>
+              <input type="date" id="learn-start" class="learn-date-input">
+              <button class="btn btn-primary btn-sm" onclick="doAddLearnBulk()">Schedule</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">Tasks spread balanced across days alongside your reviews.</div>
+          </div>
+          <div id="learn-body"><div class="tasks-empty" style="padding:16px">No learning tasks yet.</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- PLAYLISTS -->
+    <div class="view-panel" id="panel-playlists">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c5221f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <h2>Import YouTube Playlist</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Playlist URL</label>
+            <input type="text" id="yt-url" placeholder="https://youtube.com/playlist?list=..." />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label>Book tag</label>
+              <input type="text" id="yt-booktag" placeholder="e.g. DM, Korean, BK" />
+            </div>
+            <div class="form-group">
+              <label>Start delay</label>
+              <select id="yt-delay" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;color:var(--text);background:var(--white);outline:none">
+                <option value="0">Today</option>
+                <option value="1">Tomorrow</option>
+                <option value="3">In 3 days</option>
+                <option value="7">In 7 days</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;margin-bottom:10px;font-size:13px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="yt-sr" style="accent-color:var(--blue)">
+              Add spaced rep reviews
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="yt-tasks" checked style="accent-color:var(--blue)">
+              Add task checklist
+            </label>
+          </div>
+          <div id="yt-sr-options" style="display:none;margin-bottom:14px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px">Review schedule</div>
+            <select id="yt-schedule" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;color:var(--text)">
+              <option value="playlist3">Playlist — 3 reviews over 1 year (recommended for large playlists)</option>
+              <option value="playlist2">Playlist — 2 reviews (now + 6 months)</option>
+              <option value="playlist4">Playlist — 4 reviews over 1 year</option>
+              <option value="standard">Standard — 6 reviews over 30 days</option>
+              <option value="longterm">Long-term — 6 reviews over 6 months</option>
+              <option value="annual">Annual — 6 reviews over 1 year</option>
+              <option value="lifetime">Lifetime — 6 reviews over 2 years</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="doImportYouTube()">
+            Import Playlist
+          </button>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5">
+            Requires <strong>YouTube Data API v3</strong> enabled in Apps Script → Services.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Your Books with Playlists</h2>
+        </div>
+        <div class="card-body" id="playlist-books-body">
+          <div style="color:var(--muted);font-size:13px">Import a playlist to get started.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal">
+    <h3>Rename Chapter</h3>
+    <div class="form-group">
+      <label>Current chapter (key)</label>
+      <input type="text" id="rename-old" placeholder="BookTag::Chapter Name" />
+    </div>
+    <div class="form-group">
+      <label>New display name</label>
+      <input type="text" id="rename-new" placeholder="New name" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('rename-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doRename()">Rename</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────
+var state              = null;
+var tasksState         = null;
+var localRatings       = {};
+var activeBookFilter   = "All";
+var activeInsightFilter = "all";
+var taskFilter         = "all";
+var startDelay         = 0;
+var schedMode          = 'standard';
+var collapsedGroups    = {};
+var currentRenameKey   = "";
+
+// ── BOOT ─────────────────────────────────────────────────────
+window.onload = function() {
+  loadState();
+  // Set default end date for range mode to 30 days from today
+  var d = new Date(); d.setDate(d.getDate() + 30);
+  var iso = d.toISOString().slice(0, 10);
+  var el = document.getElementById("sched-enddate");
+  if (el) { el.value = iso; el.min = new Date().toISOString().slice(0,10); }
+  var ls = document.getElementById("learn-start");
+  if (ls) { ls.value = new Date().toISOString().slice(0,10); ls.min = new Date().toISOString().slice(0,10); }
+};
+
+function loadState() {
+  google.script.run
+    .withSuccessHandler(function(s) { state = s; renderAll(); })
+    .withFailureHandler(function(e) { toast("Error loading data: " + e, "err"); })
+    .api_getState();
+}
+
+function renderAll() {
+  if (!state) return;
+  document.getElementById("prog-fill").style.width = state.pct + "%";
+  document.getElementById("prog-pct").textContent  = state.pct + "%";
+  document.getElementById("today-date").textContent = state.today;
+  renderBookFilterTabs();
+  renderSessions();
+  renderProgress();
+  renderInsights();
+}
+
+// ── BOOK FILTER ──────────────────────────────────────────────
+function renderBookFilterTabs() {
+  var allTags = ["All"].concat(state.bookTags || []);
+  document.getElementById("book-filter-tabs").innerHTML = allTags.map(function(tag) {
+    return '<button class="ftab' + (tag === activeBookFilter ? " active" : "") +
+           '" onclick="setBookFilter(\'' + escJs(tag) + '\')">' + esc(tag) + '</button>';
+  }).join("");
+}
+function setBookFilter(tag) {
+  activeBookFilter = tag;
+  renderBookFilterTabs();
+  renderProgress();
+}
+
+// ── SESSIONS ─────────────────────────────────────────────────
+var colors = ["#0b8043","#1a73e8","#3f51b5","#9c27b0","#e37400","#c5221f","#c5221f","#c5221f"];
+var bookColors = {"DM":"#1a73e8","CA":"#0b8043","BK":"#e37400","DLC":"#9c27b0","BK Words":"#00897b","Deutsch A2.2":"#c5221f","General":"#5f6368"};
+function bookColor(tag) { return bookColors[tag] || "#5f6368"; }
+var collapsedBooks = {};
+function toggleBookGroup(tag) { collapsedBooks[tag] = !collapsedBooks[tag]; renderSessions(); }
+
+function renderSessions() {
+  var el = document.getElementById("today-sessions");
+  var sessions = state.todaySessions || [];
+  document.getElementById("today-count").textContent = "(" + sessions.length + " due)";
+  if (!sessions.length) { el.innerHTML = '<div class="no-sessions">Nothing due today. Great job!</div>'; return; }
+
+  var groups = {};
+  sessions.forEach(function(s) {
+    var tag = s.bookTag || "General";
+    if (!groups[tag]) groups[tag] = [];
+    groups[tag].push(s);
+  });
+
+  var html = "";
+  Object.keys(groups).sort().forEach(function(tag) {
+    var list = groups[tag];
+    var col  = bookColor(tag);
+    var isCollapsed = collapsedBooks[tag];
+    var done = list.filter(function(s) { return localRatings[s.chapterKey + "_" + s.reviewNum]; }).length;
+
+    html += '<div class="book-group' + (isCollapsed ? " collapsed" : "") + '">';
+    html += '<div class="book-group-header" onclick="toggleBookGroup(\'' + tag.replace(/\'/g,"\\'") + '\')">';
+    html += '<span class="bg-tag" style="background:' + col + '">' + esc(tag) + '</span>';
+    html += '<span class="bg-title">' + list.length + ' session' + (list.length > 1 ? "s" : "") + '</span>';
+    if (done > 0) html += '<span class="bg-count">' + done + '/' + list.length + ' done</span>';
+    html += '<span class="bg-arrow">▼</span></div>';
+    html += '<div class="book-group-body">';
+
+    list.sort(function(a,b) { return a.reviewNum - b.reviewNum; });
+    list.forEach(function(s) {
+      var isRetry = s.wasMissed, isBonus = s.isBonus;
+      var numCol = isBonus ? "#3f51b5" : isRetry ? "#e37400" : colors[Math.min(s.reviewNum-1, colors.length-1)];
+      var sk  = s.chapterKey + "_" + s.reviewNum;
+      var rated = localRatings[sk];
+      var dis = rated ? " disabled" : "";
+      var extra = isBonus ? '<span class="session-tag bonus">BONUS</span>' : isRetry ? '<span class="session-tag retry">RETRY</span>' : "";
+      var badge = rated ? '<span class="rated-badge ' + rated + '">' + ratingLabel(rated) + '</span>' : "";
+      var da = ' data-sk="' + esc(sk) + '" data-ck="' + esc(s.chapterKey) + '" data-rn="' + s.reviewNum + '"';
+      html += '<div class="session-item' + (rated?" rated":"") + '" id="sess-' + esc(sk) + '">';
+      html += '<div class="s-top"><div class="s-num" style="background:' + numCol + '">' + s.reviewNum + '</div>';
+      html += '<div class="s-name">' + esc(s.name) + '</div>' + extra + badge + '</div>';
+      html += '<div class="s-rev">Review ' + s.reviewNum + ' of 6</div>';
+      html += '<div class="rating-btns" style="margin-top:8px">';
+      html += '<button class="rating-btn easy"' + dis + da + ' onclick="rateFromBtn(this,\'easy\')">Easy</button>';
+      html += '<button class="rating-btn hard"' + dis + da + ' onclick="rateFromBtn(this,\'hard\')">Hard</button>';
+      html += '<button class="rating-btn miss"' + dis + da + ' onclick="rateFromBtn(this,\'miss\')">Missed</button>';
+      html += '<button class="rating-btn skip"' + dis + da + ' onclick="rateFromBtn(this,\'skip\')">Skip</button>';
+      html += '</div></div>';
+    });
+    html += '</div></div>';
+  });
+
+  el.innerHTML = html;
+}
+
+function rateFromBtn(btn, rating) {
+  var sk = btn.getAttribute('data-sk');
+  var ck = btn.getAttribute('data-ck');
+  var rn = parseInt(btn.getAttribute('data-rn'));
+  rateSession(sk, ck, rn, rating);
+}
+
+function rateSession(sessionKey, chapterKey, reviewNum, rating) {
+  localRatings[sessionKey] = rating;
+  var item = document.getElementById("sess-" + sessionKey);
+  if (item) {
+    item.classList.add("rated");
+    item.querySelectorAll(".rating-btn").forEach(function(b) { b.disabled = true; });
+  }
+  google.script.run
+    .withSuccessHandler(function(r) {
+      toast(r.msg || "Rated!", r.ok ? "ok" : "err");
+      if (r.ok) setTimeout(loadState, 700);
+    })
+    .withFailureHandler(function(e) { toast("Error: " + e, "err"); })
+    .api_rateSession(chapterKey, reviewNum, rating);
+}
+
+function ratingLabel(r) {
+  return r==="easy"?"Easy":r==="hard"?"Hard":r==="miss"?"Missed":"Skip";
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────
+function renderProgress() {
+  var pb = document.getElementById("progress-body");
+  if (!state || !state.books || !state.books.length) { pb.innerHTML = '<div class="ri-empty">No chapters yet.</div>'; return; }
+  var books = state.books.filter(function(b) { return activeBookFilter === "All" || b.tag === activeBookFilter; });
+  var html = "";
+  books.forEach(function(book) {
+    html += '<div class="book-section">';
+    html += '<div class="book-label" style="display:flex;align-items:center">';
+    html += '<span style="flex:1">' + esc(book.tag) + ' — ' + book.doneSlots + '/' + book.totalSlots + ' done</span>';
+    html += '<button class="btn btn-danger btn-sm" onclick="doDeleteBook(\'' + escJs(book.tag) + '\')" style="opacity:.7">Delete Book</button>';
+    html += '</div>';
+    book.chapters.forEach(function(ch) {
+      var dots = "";
+      for (var i = 0; i < ch.total; i++) {
+        var col = i < ch.done ? "#0b8043" : i < ch.done + ch.skip ? "#bdbdbd" : "#e2e5ed";
+        dots += '<div class="ch-dot" style="background:' + col + '"></div>';
+      }
+      var nextTxt = ch.nextDate ? "Next: " + ch.nextDate : "Complete!";
+      var extraLabel = ch.maxReviews > 6 ? ' <span style="font-size:10px;color:#3f51b5;font-weight:700">(+' + (ch.maxReviews-6) + ' bonus)</span>' : "";
+      var safeKey = escJs(ch.key), safeName = escJs(ch.name);
+      html += '<div class="chapter-row">';
+      html += '<div style="flex:1;min-width:0">';
+      html += '<div style="display:flex;align-items:center;gap:8px">';
+      html += '<span class="ch-name-text">' + esc(ch.name) + '</span>';
+      html += '<span class="ch-meta-text">' + ch.done + '/' + ch.maxReviews + extraLabel + '</span>';
+      html += '</div>';
+      html += '<div style="display:flex;align-items:center;gap:8px;margin-top:4px">';
+      html += '<div class="ch-dots">' + dots + '</div>';
+      html += '<span class="ch-next">' + nextTxt + '</span>';
+      html += '</div></div>';
+      html += '<div class="ch-actions">';
+      html += '<button class="btn btn-ghost btn-sm" onclick="prefillRename(\'' + safeKey + '\',\'' + safeName + '\')">Rename</button>';
+      html += '<button class="btn btn-danger btn-sm" onclick="doDelete(\'' + safeKey + '\',\'' + safeName + '\')">Delete</button>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+  });
+  pb.innerHTML = html;
+}
+
+// ── INSIGHTS ─────────────────────────────────────────────────
+function renderInsights() {
+  var ib = document.getElementById("insights-body");
+  if (!state || !state.latestRatings || !state.latestRatings.length) {
+    ib.innerHTML = '<div class="ri-empty">Rate some sessions first.</div>'; return;
+  }
+  var filtered = state.latestRatings.filter(function(r) {
+    return activeInsightFilter === "all" || r.rating === activeInsightFilter;
+  });
+  if (!filtered.length) { ib.innerHTML = '<div class="ri-empty">No chapters with this rating.</div>'; return; }
+  var byBook = {};
+  filtered.forEach(function(r) {
+    var tag = r.bookTag || "General";
+    if (!byBook[tag]) byBook[tag] = [];
+    byBook[tag].push(r);
+  });
+  var html = "";
+  Object.keys(byBook).forEach(function(tag) {
+    html += '<div class="book-section"><div class="book-label">' + esc(tag) + '</div>';
+    byBook[tag].forEach(function(r) {
+      html += '<div class="ri-row">';
+      html += '<span class="ri-name">' + esc(r.name) + '</span>';
+      html += '<span class="ri-book">Rev ' + r.reviewNum + '</span>';
+      html += '<span class="ri-badge ' + r.rating + '">' + ratingLabel(r.rating) + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  ib.innerHTML = html;
+}
+function setInsightFilter(f) {
+  activeInsightFilter = f;
+  document.querySelectorAll(".ri-tab").forEach(function(t) { t.classList.toggle("active", t.classList.contains(f)); });
+  renderInsights();
+}
+
+// ── VIEWS ─────────────────────────────────────────────────────
+function switchView(view) {
+  document.querySelectorAll(".view-panel").forEach(function(p) { p.classList.remove("active"); });
+  document.querySelectorAll(".view-tab").forEach(function(t) { t.classList.remove("active"); });
+  document.getElementById("panel-" + view).classList.add("active");
+  var map = { overview:"over", insights:"ins", tasks:"task", playlists:"play" };
+  var needle = map[view] || view;
+  document.querySelectorAll(".view-tab").forEach(function(t) {
+    if (t.textContent.toLowerCase().indexOf(needle) !== -1) t.classList.add("active");
+  });
+  if (view === "tasks") loadTasksTab();
+}
+
+// ── TASKS ─────────────────────────────────────────────────────
+function loadTasksTab() {
+  document.getElementById("tasks-body").innerHTML = '<div class="tasks-empty">Loading…</div>';
+  google.script.run
+    .withSuccessHandler(function(ts) { tasksState = ts; renderTasks(); })
+    .withFailureHandler(function(e) { document.getElementById("tasks-body").innerHTML = '<div class="tasks-empty">Error: ' + e + '</div>'; })
+    .api_getTasks();
+}
+
+function setTaskFilter(f) {
+  taskFilter = f;
+  ["all","active","done"].forEach(function(x) {
+    var el = document.getElementById("tf-" + x);
+    if (el) el.classList.toggle("active", x === f);
+  });
+  renderTasks();
+}
+
+function taskVisible(t) {
+  if (taskFilter === "active") return !t.done;
+  if (taskFilter === "done")   return t.done;
+  return true;
+}
+
+function renderTasks() {
+  if (!tasksState) return;
+  var html = "";
+  var groups    = tasksState.groups || {};
+  var standalone = (tasksState.tasks || []).filter(taskVisible);
+  var hasAnything = Object.keys(groups).length > 0 || (tasksState.tasks||[]).length > 0;
+
+  if (!hasAnything) {
+    document.getElementById("tasks-body").innerHTML =
+      '<div class="tasks-empty">No tasks yet.<br><br>Create a group for related tasks, or add a standalone task above.</div>';
+    return;
+  }
+
+  Object.keys(groups).forEach(function(gid) {
+    var g       = groups[gid];
+    var allT    = g.tasks || [];
+    var visible = allT.filter(taskVisible);
+    var done    = allT.filter(function(t) { return t.done; }).length;
+    var pct     = allT.length ? Math.round(done/allT.length*100) : 0;
+    var barCol  = pct===100 ? "#0b8043" : "#1a73e8";
+    var isCollapsed = collapsedGroups[gid];
+
+    html += '<div class="task-group' + (isCollapsed ? " collapsed" : "") + '">';
+    html += '<div class="tg-head" onclick="toggleCollapse(\'' + gid + '\')">';
+    html += '<span class="collapse-icon">▼</span>';
+    html += '<h3>' + esc(g.title) + ' <span class="tg-meta">' + done + '/' + allT.length + '</span></h3>';
+    if (allT.length) {
+      html += '<div class="tg-prog"><div class="tg-prog-fill" style="width:' + pct + '%;background:' + barCol + '"></div></div>';
+    }
+    html += '<div class="tg-actions" onclick="event.stopPropagation()">';
+    html += '<button class="btn btn-ghost btn-sm" onclick="openAddTaskInGroup(\'' + gid + '\')">+ Task</button>';
+    html += '<button class="btn btn-ghost btn-sm" onclick="openRenameGroup(\'' + gid + '\',\'' + escJs(g.title) + '\')">Rename</button>';
+    html += '<button class="btn btn-danger btn-sm" onclick="doDeleteGroup(\'' + gid + '\',\'' + escJs(g.title) + '\')">Delete</button>';
+    html += '</div></div>';
+
+    if (!isCollapsed) {
+      html += '<div class="tg-body">';
+      if (!visible.length) {
+        html += '<div style="padding:8px;font-size:12px;color:var(--muted)">' +
+                (taskFilter !== "all" ? "No " + taskFilter + " tasks." : "No tasks yet.") + '</div>';
+      } else {
+        visible.forEach(function(t) { html += taskRowHtml(t, gid); });
+      }
+      html += '<div class="tg-add">';
+      html += '<button class="btn btn-ghost btn-sm" style="font-size:11px" onclick="showInlineAdd(\'' + gid + '\')">+ Add task</button>';
+      html += '<div class="inline-add" id="ia-' + gid + '">';
+      html += '<input class="inline-input" id="ii-' + gid + '" placeholder="Task name…" onkeydown="iaKey(event,\'' + gid + '\')">';
+      html += '<button class="ia-ok" onclick="submitInline(\'' + gid + '\')">Add</button>';
+      html += '<button class="ia-cancel" onclick="hideInlineAdd(\'' + gid + '\')">✕</button>';
+      html += '</div></div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  if (standalone.length) {
+    html += '<div class="standalone-section">';
+    html += '<div class="standalone-head">Standalone Tasks</div>';
+    standalone.forEach(function(t) { html += taskRowHtml(t, null); });
+    html += '</div>';
+  }
+
+  document.getElementById("tasks-body").innerHTML = html;
+}
+
+function taskDueBadge(dueDate) {
+  if (!dueDate) return "";
+  var today = new Date().toISOString().slice(0,10);
+  var cls = dueDate < today ? "overdue" : dueDate === today ? "today" : "future";
+  return '<span class="task-due ' + cls + '">' + (dueDate === today ? "Today" : dueDate) + '</span>';
+}
+
+function taskRowHtml(t, gid) {
+  var gArg = gid ? "'" + gid + "'" : "null";
+  return '<div class="task-row">'
+    + '<input type="checkbox" class="t-check"' + (t.done?" checked":"")
+    + ' onchange="toggleTask(\'' + t.id + '\',' + gArg + ')">'
+    + '<span class="t-text' + (t.done?" done":"") + '" ondblclick="editTask(\'' + t.id + '\',' + gArg + ',this)">'
+    + esc(t.text) + '</span>'
+    + taskDueBadge(t.dueDate)
+    + '<button class="t-del" onclick="deleteTask(\'' + t.id + '\',' + gArg + ')" title="Delete">✕</button>'
+    + '</div>';
+}
+
+function toggleCollapse(gid) {
+  collapsedGroups[gid] = !collapsedGroups[gid]; renderTasks();
+}
+
+// Group actions
+function openAddGroup() {
+  var title = prompt("Group name:");
+  if (!title || !title.trim()) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); else toast(r.msg,"err"); })
+    .api_addGroup(title.trim());
+}
+function openRenameGroup(gid, cur) {
+  var t = prompt("Rename group:", cur);
+  if (!t || !t.trim() || t.trim()===cur) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_renameGroup(gid, t.trim());
+}
+function doDeleteGroup(gid, title) {
+  if (!confirm("Delete group \"" + title + "\" and all its tasks?")) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_deleteGroup(gid);
+}
+
+// Task actions
+function openAddStandaloneTask() {
+  var text = prompt("Standalone task:");
+  if (!text || !text.trim()) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_addTask(text.trim(), null);
+}
+function openAddTaskInGroup(gid) {
+  var text = prompt("Task:");
+  if (!text || !text.trim()) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_addTask(text.trim(), gid);
+}
+function showInlineAdd(gid) {
+  var el = document.getElementById("ia-" + gid);
+  if (el) { el.classList.add("open"); document.getElementById("ii-" + gid).focus(); }
+}
+function hideInlineAdd(gid) {
+  var el = document.getElementById("ia-" + gid);
+  if (el) { el.classList.remove("open"); document.getElementById("ii-" + gid).value = ""; }
+}
+function iaKey(e, gid) {
+  if (e.key==="Enter") submitInline(gid);
+  if (e.key==="Escape") hideInlineAdd(gid);
+}
+function submitInline(gid) {
+  var inp = document.getElementById("ii-" + gid);
+  var text = (inp ? inp.value : "").trim();
+  if (!text) return;
+  hideInlineAdd(gid);
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_addTask(text, gid);
+}
+function toggleTask(id, gid) {
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_toggleTask(id, gid);
+}
+function deleteTask(id, gid) {
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_deleteTask(id, gid);
+}
+function editTask(id, gid, el) {
+  var t = prompt("Edit task:", el ? el.textContent : "");
+  if (!t || !t.trim()) return;
+  google.script.run
+    .withSuccessHandler(function(r) { if(r.ok) loadTasksTab(); })
+    .api_editTask(id, gid, t.trim());
+}
+
+// ── MANAGE ───────────────────────────────────────────────────
+function setDelay(d, el) {
+  startDelay = d;
+  document.querySelectorAll(".start-btn").forEach(function(b) { b.classList.remove("active"); });
+  el.classList.add("active");
+}
+function setSchedMode(mode, el) {
+  schedMode = mode;
+  document.querySelectorAll(".sched-tab").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll(".sched-panel").forEach(function(p) { p.classList.remove("active"); });
+  el.classList.add("active");
+  // longterm/annual/lifetime have no input panel, just show description
+  var panelId = ["standard","interval","range","longterm","annual","lifetime","playlist3"].indexOf(mode) !== -1
+    ? "sched-" + mode : "sched-standard";
+  var panel = document.getElementById(panelId);
+  if (panel) panel.classList.add("active");
+}
+function getSchedModeObj() {
+  if (schedMode === "interval") {
+    var days = parseInt(document.getElementById("sched-days").value) || 3;
+    return { type: "interval", days: days };
+  }
+  if (schedMode === "range") {
+    var reviews = parseInt(document.getElementById("sched-reviews").value) || 6;
+    var endDate = document.getElementById("sched-enddate").value;
+    if (!endDate) { toast("Pick an end date for range mode", "err"); return null; }
+    return { type: "range", reviews: reviews, endDate: endDate };
+  }
+  if (schedMode === "longterm")   return { type: "longterm" };
+  if (schedMode === "annual")     return { type: "annual" };
+  if (schedMode === "lifetime")   return { type: "lifetime" };
+  if (schedMode === "playlist3") {
+    var sel = document.getElementById("playlist-reviews");
+    var val = sel ? sel.value : "playlist3";
+    return { type: val };
+  }
+  return { type: "standard" };
+}
+function doAddChapters() {
+  var tag  = document.getElementById("book-tag").value.trim();
+  var text = document.getElementById("chapters-text").value.trim();
+  if (!text) { toast("Enter chapter names first", "err"); return; }
+  var sched = getSchedModeObj();
+  if (!sched) return; // validation failed (e.g. missing end date)
+  toast("Scheduling…");
+  google.script.run
+    .withSuccessHandler(function(r) { toast(r.msg, r.ok?"ok":"err"); if(r.ok) { document.getElementById("chapters-text").value=""; loadState(); } })
+    .withFailureHandler(function(e) { toast("Error: "+e,"err"); })
+    .api_addChapters(tag, text, startDelay, sched);
+}
+function doDeleteBook(bookTag) {
+  if (!confirm("Delete entire book [" + bookTag + "]?\nThis removes all chapters, calendar events and matching task groups.")) return;
+  if (!confirm("Are you sure? This cannot be undone.")) return;
+  toast("Deleting...");
+  google.script.run
+    .withSuccessHandler(function(r) {
+      toast(r.msg, r.ok ? "ok" : "err");
+      if (r.ok) { loadState(); loadTasksTab(); }
+    })
+    .withFailureHandler(function(e) { toast("Error: " + e, "err"); })
+    .api_deleteBook(bookTag);
+}
+
+function doDelete(chapterKey, displayName) {
+  if (!confirm("Delete \"" + displayName + "\" and all its calendar events?")) return;
+  google.script.run
+    .withSuccessHandler(function(r) { toast(r.msg, r.ok?"ok":"err"); if(r.ok) loadState(); })
+    .api_deleteChapter(chapterKey);
+}
+function prefillRename(chapterKey, displayName) {
+  currentRenameKey = chapterKey;
+  document.getElementById("rename-old").value = displayName || chapterKey;
+  document.getElementById("rename-new").value = displayName || chapterKey;
+  openModal("rename-modal");
+}
+function doRename() {
+  var newName = document.getElementById("rename-new").value.trim();
+  if (!newName) { toast("Name required","err"); return; }
+  google.script.run
+    .withSuccessHandler(function(r) { closeModal("rename-modal"); toast(r.msg, r.ok?"ok":"err"); if(r.ok) loadState(); })
+    .withFailureHandler(function(e) { toast("Error: "+e,"err"); })
+    .api_renameChapter(currentRenameKey, newName);
+}
+document.addEventListener("DOMContentLoaded", function() {
+  var srCb = document.getElementById("yt-sr");
+  if (srCb) srCb.addEventListener("change", function() {
+    var opts = document.getElementById("yt-sr-options");
+    if (opts) opts.style.display = this.checked ? "block" : "none";
+  });
+});
+
+function doImportYouTube() {
+  var url   = document.getElementById("yt-url").value.trim();
+  var tag   = document.getElementById("yt-booktag").value.trim();
+  var doSR  = document.getElementById("yt-sr").checked;
+  var delay = parseInt(document.getElementById("yt-delay").value) || 0;
+  if (!url) { toast("Paste a YouTube playlist URL first", "err"); return; }
+  if (!tag) { toast("Enter a book tag (e.g. DM, Korean)", "err"); return; }
+  var schedSel = document.getElementById("yt-schedule");
+  var srMode   = (schedSel && document.getElementById("yt-sr").checked) ? schedSel.value : "playlist3";
+  toast("Fetching playlist...");
+  google.script.run
+    .withSuccessHandler(function(r) {
+      toast(r.msg, r.ok ? "ok" : "err");
+      if (r.ok) { document.getElementById("yt-url").value = ""; loadState(); renderPlaylistBooks(); }
+    })
+    .withFailureHandler(function(e) { toast("Error: " + e, "err"); })
+    .api_importYouTubePlaylist(url, tag, doSR, delay, srMode);
+}
+
+function renderPlaylistBooks() {
+  var el = document.getElementById("playlist-books-body");
+  if (!el || !state || !state.books) return;
+  if (!state.books.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px">No books yet.</div>';
+    return;
+  }
+  var html = "";
+  state.books.forEach(function(book) {
+    var pct = book.totalSlots > 0 ? Math.round(book.doneSlots / book.totalSlots * 100) : 0;
+    var barCol = pct === 100 ? "#0b8043" : "#1a73e8";
+    html += '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">';
+    html += '<div style="flex:1">';
+    html += '<div style="font-size:13px;font-weight:700;margin-bottom:4px">' + esc(book.tag) + '</div>';
+    html += '<div style="display:flex;align-items:center;gap:8px">';
+    html += '<div style="flex:1;height:5px;background:var(--border);border-radius:4px;overflow:hidden">';
+    html += '<div style="width:' + pct + '%;height:100%;background:' + barCol + ';border-radius:4px"></div></div>';
+    html += '<span style="font-size:11px;color:var(--muted)">' + book.doneSlots + '/' + book.totalSlots + ' (' + pct + '%)</span>';
+    html += '</div></div>';
+    html += '<button class="btn btn-danger btn-sm" onclick="doDeleteBook(\'' + escJs(book.tag) + '\')" title="Delete entire book">Delete</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function doProcessNow() {
+  toast("Processing…");
+  google.script.run
+    .withSuccessHandler(function(r) { toast(r.msg, "ok"); loadState(); })
+    .withFailureHandler(function(e) { toast("Error: "+e,"err"); })
+    .api_processNow();
+}
+function doArchive() {
+  google.script.run
+    .withSuccessHandler(function(r) { toast(r.msg, "ok"); loadState(); })
+    .api_archiveCompleted();
+}
+function doReset() {
+  if (!confirm("Reset EVERYTHING? This deletes all calendar events and data.")) return;
+  if (!confirm("Are you sure? This cannot be undone.")) return;
+  google.script.run
+    .withSuccessHandler(function(r) { toast(r.msg, "ok"); loadState(); })
+    .api_resetAll();
+}
+
+// ── MODAL ────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+document.addEventListener("click", function(e) {
+  if (e.target.classList.contains("modal-overlay")) closeModal(e.target.id);
+});
+
+// ── TOAST ────────────────────────────────────────────────────
+var toastTimer;
+function toast(msg, type) {
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.className = "toast" + (type?" "+type:"");
+  clearTimeout(toastTimer);
+  setTimeout(function() { el.classList.add("show"); }, 10);
+  toastTimer = setTimeout(function() { el.classList.remove("show"); }, 3200);
+}
+
+// ── UTILS ────────────────────────────────────────────────────
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function escJs(s) {
+  return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,'\\"');
+}
+</script>
+</body>
+</html>
